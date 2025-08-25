@@ -1,7 +1,7 @@
 // src/main.js
-import { Header } from './components/Header.js';
-import { Content } from './components/Content.js';
-import { Footer } from './components/Footer.js';
+import { Header } from './Components/Header.js';
+import { Content } from './Components/Content.js';
+import { Footer } from './Components/Footer.js';
 import { callChatAPI } from './services/ChatService.js';
 
 import './style.css';
