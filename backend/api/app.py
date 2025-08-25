@@ -8,15 +8,18 @@ from flask_cors import CORS
 load_dotenv()
 OPEN_ROUTER = os.getenv('OPEN_ROUTER')
 
+if not OPEN_ROUTER:
+    raise ValueError(" La variable de entorno OPEN_ROUTER no está configurada.")
+
 app = Flask(__name__)
 CORS(app)  # Permitir CORS para todo el app
 
-# Ruta para la raíz del servidor
+# Ruta raíz
 @app.route('/')
 def home():
-    return 'Bienvenido a la API de Chat'
+    return jsonify({"message": " Bienvenido a la API de Chat con DeepSeek (Flask + Hugging Face)"})
 
-# Función para llamar a la API de DeepSeek
+# Función para llamar a la API de DeepSeek vía OpenRouter
 def call_deepseek(api_key, prompt):
     url = "https://openrouter.ai/api/v1/chat/completions"
     headers = {
@@ -32,35 +35,36 @@ def call_deepseek(api_key, prompt):
     }
 
     try:
-        response = requests.post(url, headers=headers, json=data)
-        response.raise_for_status()  # Verifica si la respuesta tiene errores
+        response = requests.post(url, headers=headers, json=data, timeout=30)
+        response.raise_for_status()
         return response.json()
     except requests.exceptions.RequestException as e:
         return {"error": str(e)}
 
-# Ruta para manejar la solicitud de chat
+# Ruta para manejar el chat
 @app.route('/chat', methods=['POST'])
 def chat():
-    data = request.get_json()  # Obtener datos del frontend
-    prompt = data.get('prompt', '')  # Extraer la pregunta del frontend
+    data = request.get_json(silent=True)
 
-    if prompt:
-        # Obtener respuesta de la API de DeepSeek
-        response_text = get_response(prompt)
-        return jsonify({"response": response_text})
-    else:
-        return jsonify({"error": "No se proporcionó un prompt"}), 400
+    if not data or "prompt" not in data:
+        return jsonify({"error": " No se proporcionó un prompt"}), 400
 
-# Función para obtener la respuesta desde la API externa
+    prompt = data["prompt"].strip()
+    if not prompt:
+        return jsonify({"error": " El prompt está vacío"}), 400
+
+    response_text = get_response(prompt)
+    return jsonify({"response": response_text})
+
+# Función auxiliar para extraer la respuesta de la API externa
 def get_response(prompt):
     api_response = call_deepseek(OPEN_ROUTER, prompt)
 
     if "choices" in api_response:
-        return api_response['choices'][0]['message']['content']
+        return api_response["choices"][0]["message"]["content"]
     else:
-        return f"Error: {api_response.get('error', 'No se pudo obtener la respuesta')}"
-
+        return f"⚠️ Error: {api_response.get('error', 'No se pudo obtener la respuesta')}"
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)), debug=True)
-
+    port = int(os.environ.get("PORT", 7860))
+    app.run(host="0.0.0.0", port=port, debug=False)

@@ -1,6 +1,8 @@
-import { Header } from './Components/Header.js';
-import { Content } from './Components/Content.js';
-import { Footer } from './Components/Footer.js';
+// src/main.js
+import { Header } from './components/Header.js';
+import { Content } from './components/Content.js';
+import { Footer } from './components/Footer.js';
+import { callChatAPI } from './services/ChatService.js';
 
 import './style.css';
 
@@ -12,38 +14,29 @@ document.addEventListener('DOMContentLoaded', () => {
   app.appendChild(Content());
   app.appendChild(Footer());
 
-  // Simulación de chatbot con fetch (conéctalo a tu backend)
+  // Referencias al DOM
   const sendBtn = document.getElementById('sendBtn');
   const chatInput = document.getElementById('chatInput');
   const chatOutput = document.getElementById('chatOutput');
 
+  // Manejo del evento click
   sendBtn.addEventListener('click', async () => {
     const prompt = chatInput.value;
-    chatInput.value = 'Cargando...'; // Indicador de carga mientras obtenemos la respuesta
+    chatInput.value = 'Cargando...';
 
     if (!prompt.trim()) {
       chatOutput.innerText = 'Por favor, escribe una pregunta antes de enviar.';
+      chatInput.value = '';
       return;
     }
 
     try {
-      const response = await fetch('http://localhost:5000/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt }) // Enviar la pregunta al backend
-      });
-      
-      if (response.ok) {
-        const data = await response.json();
-        // Mostrar la respuesta o un mensaje de error si no hay respuesta
-        chatOutput.innerText = data.response || 'Sin respuesta';
-      } else {
-        chatOutput.innerText = 'Error al obtener la respuesta del servidor';
-      }
+      const response = await callChatAPI(prompt);
+      chatOutput.innerText = response || 'Sin respuesta';
     } catch (err) {
-      chatOutput.innerText = 'Error al conectar con el chatbot'; // Error en caso de fallo de conexión
+      chatOutput.innerText = 'Error al conectar con el chatbot';
     }
 
-    chatInput.value = ''; // Limpiar el campo de entrada después de enviar la pregunta
+    chatInput.value = ''; // limpiar el input al terminar
   });
 });
