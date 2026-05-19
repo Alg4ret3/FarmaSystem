@@ -1,42 +1,38 @@
-// src/main.js
 import { Header } from './Components/Header.js';
 import { Content } from './Components/Content.js';
 import { Footer } from './Components/Footer.js';
-import { callChatAPI } from './services/ChatService.js';
-
+import { callChatAPIStreaming } from './services/ChatService.js';
 import './style.css';
 
 document.addEventListener('DOMContentLoaded', () => {
   const app = document.getElementById('app');
-
-  // Añadir componentes de la interfaz
   app.appendChild(Header());
   app.appendChild(Content());
   app.appendChild(Footer());
 
-  // Referencias al DOM
   const sendBtn = document.getElementById('sendBtn');
   const chatInput = document.getElementById('chatInput');
   const chatOutput = document.getElementById('chatOutput');
 
-  // Manejo del evento click
   sendBtn.addEventListener('click', async () => {
-    const prompt = chatInput.value;
-    chatInput.value = 'Cargando...';
+    const prompt = chatInput.value.trim();
+    if (!prompt) return;
 
-    if (!prompt.trim()) {
-      chatOutput.innerText = 'Por favor, escribe una pregunta antes de enviar.';
-      chatInput.value = '';
-      return;
-    }
+    sendBtn.disabled = true;
+    chatOutput.innerHTML = '<p class="text-muted mb-0">Procesando tu consulta...</p>';
 
     try {
-      const response = await callChatAPI(prompt);
-      chatOutput.innerText = response || 'Sin respuesta';
-    } catch (err) {
-      chatOutput.innerText = 'Error al conectar con el chatbot';
+      await callChatAPIStreaming(prompt, (chunk) => {
+        chatOutput.innerText = chunk;
+        chatOutput.classList.add('typing-done');
+      });
+    } catch {
+      chatOutput.innerHTML = '<p class="text-muted mb-0">Error de conexión. Inténtalo de nuevo.</p>';
+    } finally {
+      sendBtn.disabled = false;
+      chatInput.value = '';
     }
-
-    chatInput.value = ''; // limpiar el input al terminar
   });
+
+  chatInput.addEventListener('keypress', (e) => e.key === 'Enter' && sendBtn.click());
 });

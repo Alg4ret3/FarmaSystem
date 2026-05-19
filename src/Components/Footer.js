@@ -1,22 +1,15 @@
 export function Footer() {
     const footer = document.createElement('footer');
-    footer.className = 'bg-dark text-white text-center p-4 mt-auto';
-  
+    footer.className = 'bg-black text-white mt-auto';
+
     footer.innerHTML = `
-      <div class="container">
-        <p class="mb-2">
-          <i class="fas fa-capsules me-2"></i>
-          &copy; 2025 Droguería Salud Total. Todos los derechos reservados.
-        </p>
-        <div>
-          <a href="#" class="text-white me-3"><i class="fab fa-facebook-f"></i></a>
-          <a href="#" class="text-white me-3"><i class="fab fa-twitter"></i></a>
-          <a href="#" class="text-white me-3"><i class="fab fa-instagram"></i></a>
-          <a href="#" class="text-white"><i class="fab fa-linkedin-in"></i></a>
+      <div class="container-fluid px-4 px-md-5">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center py-4 py-md-5 gap-3">
+          <p class="small mb-0 text-white-50">&copy; 2025 Droguería Salud Total. Todos los derechos reservados.</p>
+          <p class="small mb-0 text-white-50">Servicio de orientación médica - No sustituye consulta profesional</p>
         </div>
       </div>
     `;
-  
+
     return footer;
-  }
-  
+}
